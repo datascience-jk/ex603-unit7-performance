@@ -1,0 +1,5 @@
+# Schema Decision: Adding Region
+
+**Recommendation: Option 2, normalize.**
+
+I'd go with a `regions` table (code, display name, parent region) and a `region_id` on `accounts`. Plays gets a new row on every play, so stamping a region code on each one adds cost to the busiest write in the system, and when a listener moves, their old plays carry the wrong region unless we rewrite them. Region belongs to the listener, not the play, so it should live once per listener, and the regions table is small enough that joining to it costs almost nothing when the report runs. It also keeps index size down: an index on `accounts` covers thousands of rows, while a region index on `plays` would cover 3 million and grow with every play. Report A taught me that the fix is an index that matches the filter, the exact match first and the range second, and this design can reuse the index I already built by finding a region's listeners and then pulling each one's plays for the year. If the plans show that's too slow for the biggest regions, I'd add a `region_code` copy on plays then, and not before.

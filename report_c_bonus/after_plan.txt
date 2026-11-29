@@ -1,0 +1,25 @@
+-- Report C AFTER. Same query, served by idx_plays_user_played_at
+                                                                              QUERY PLAN                                                                               
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.59..3.72 rows=50 width=154) (actual time=0.016..0.044 rows=50.00 loops=1)
+   Buffers: shared hit=44
+   ->  Nested Loop  (cost=0.59..1254.48 rows=20002 width=154) (actual time=0.016..0.040 rows=50.00 loops=1)
+         Buffers: shared hit=44
+         ->  Index Only Scan Backward using idx_plays_user_played_at on plays p  (cost=0.43..750.46 rows=20002 width=12) (actual time=0.010..0.016 rows=50.00 loops=1)
+               Index Cond: (user_id = 1)
+               Heap Fetches: 0
+               Index Searches: 1
+               Buffers: shared hit=4
+         ->  Memoize  (cost=0.16..0.18 rows=1 width=150) (actual time=0.000..0.000 rows=1.00 loops=50)
+               Cache Key: p.track_id
+               Cache Mode: logical
+               Hits: 30  Misses: 20  Evictions: 0  Overflows: 0  Memory Usage: 3kB
+               Buffers: shared hit=40
+               ->  Index Scan using songs_pkey on songs s  (cost=0.15..0.17 rows=1 width=150) (actual time=0.000..0.000 rows=1.00 loops=20)
+                     Index Cond: (song_id = p.track_id)
+                     Index Searches: 20
+                     Buffers: shared hit=40
+ Planning Time: 0.078 ms
+ Execution Time: 0.056 ms
+(20 rows)
+
